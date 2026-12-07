@@ -15,6 +15,11 @@ export const MARCA_SIGLE: Record<string, string> = {
   Hager: 'HAG',
   'Tubi e Corrugati': 'TUB',
   Generico: 'GEN',
+  ABB: 'ABB',
+  Finder: 'FIN',
+  Bocchiotti: 'IBO',
+  CAME: 'CAM',
+  Palazzoli: 'PAL',
 };
 export const siglaMarca = (marca: string): string =>
   MARCA_SIGLE[marca] ?? ((marca || '').replace(/[^a-zA-Z]/g, '').slice(0, 3).toUpperCase() || '—');

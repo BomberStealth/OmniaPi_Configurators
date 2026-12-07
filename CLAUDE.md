@@ -106,9 +106,20 @@ foglio + ricerca). **Firma in finestra** grande (no segni per sbaglio). Bolla
 ## Versione Maioli
 Ad OGNI modifica Maioli che verrà deployata, incrementare `MAIOLI_VERSION` in
 `FE/src/pages/maioli/version.ts` (chip in alto nell'header). Patch per
-correzioni/piccole aggiunte, minor per funzioni nuove. Attuale: **v1.28.4**.
+correzioni/piccole aggiunte, minor per funzioni nuove. Attuale: **v1.29.0**.
 Quando una modifica FE richiede nuove funzioni BE, alzare anche `BE_VERSION`
 (BE) e `REQUIRED_BE_VERSION` (FE) allo stesso numero. Attuale BE: **37**.
+
+## 🏷 Import listino massivo + ordinamento (v1.29.0)
+Migrazione `036_listino_add.sql` (idempotente, pattern `INSERT ... SELECT ... WHERE
+NOT EXISTS marca+codice`): ~525 articoli aggiunti — Hager, ABB, Finder, Bocchiotti,
+BTicino (Living International), CAME, Palazzoli, Generico. Nuove marche con sigla in
+`azienda.ts MARCA_SIGLE`: ABB, Finder=FIN, Bocchiotti=IBO, CAME=CAM, Palazzoli=PAL.
+**Palazzoli**: prezzi dati = prezzo installatore; in listino messi ×2 e la marca
+Palazzoli seminata in `maioli_marche` con **sconto 50% + ricarico 100%** (installatore
+= metà, cliente = doppio). Molti Palazzoli senza prezzo → `prezzo 0` (da completare,
+li trovi in 🧰 Articoli / Segnalazioni). **Ordine listino**: `listListino` ordina ora
+per `marca, categoria, codice` (prima per descrizione).
 
 ## 🧾 Stato Fatturate + blocco fatturazione (v1.27.0)
 Flusso stati (raccoglitore, NON sostituisce il gestionale): In sospeso →

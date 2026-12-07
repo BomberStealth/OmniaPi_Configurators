@@ -861,7 +861,7 @@ export async function listListino(q: string, marca: string, settore?: string, li
     FROM maioli_listino l
     LEFT JOIN maioli_marche m ON m.marca = l.marca
     ${where.length ? 'WHERE ' + where.join(' AND ') : ''}
-    ORDER BY l.marca ASC, l.descrizione ASC LIMIT ${lim(limit)}`;
+    ORDER BY l.marca ASC, l.categoria ASC, l.codice ASC, l.descrizione ASC LIMIT ${lim(limit)}`;
   const [rows] = await pool.execute(sql, params);
   return rows as ListinoItem[];
 }
