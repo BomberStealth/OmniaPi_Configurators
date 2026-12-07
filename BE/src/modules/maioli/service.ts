@@ -835,7 +835,7 @@ export async function unlockBolla(id: number, user: string): Promise<void> {
 }
 
 // ─────────────────────────── Listino ───────────────────────────
-export async function listListino(q: string, marca: string, settore?: string, limit = 500): Promise<ListinoItem[]> {
+export async function listListino(q: string, marca: string, settore?: string, limit = 5000): Promise<ListinoItem[]> {
   const where: string[] = [];
   const params: (string | number)[] = [];
   if (q && q.trim()) {
