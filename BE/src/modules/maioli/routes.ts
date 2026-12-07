@@ -50,6 +50,7 @@ router.put('/listino/:id', requirePerm('listino'), c.listinoUpdate as never);
 router.put('/listino/marca/:marca/settore', requirePerm('listino'), c.listinoMarcaSettore as never);
 router.delete('/listino/:id', requirePerm('listino'), c.listinoDelete as never);
 router.post('/listino/import', requirePerm('listino'), c.listinoImport as never);
+router.post('/listino/reapply', requirePerm('listino'), c.listinoReapply as never); // riallinea tutte le bolle al listino
 router.get('/marche', c.marcheList as never);
 router.put('/marche/:marca', requirePerm('listino'), c.marcaUpdate as never);
 

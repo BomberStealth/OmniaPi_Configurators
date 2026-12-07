@@ -171,7 +171,12 @@ export async function listinoCreate(req: Request, res: Response): Promise<void> 
 }
 export async function listinoUpdate(req: Request, res: Response): Promise<void> {
   const id = parseId(req.params.id); if (id === null) { res.status(400).json({ message: 'ID non valido' }); return; }
-  try { const ok = await s.updateListino(id, req.body); if (!ok) { res.status(404).json({ message: 'Non trovato' }); return; } await s.logAudit(who(req), 'modifica', 'listino', id, req.body?.descrizione); res.json({ ok: true }); } catch { err(res); }
+  try {
+    const ok = await s.updateListino(id, req.body); if (!ok) { res.status(404).json({ message: 'Non trovato' }); return; }
+    await s.logAudit(who(req), 'modifica', 'listino', id, req.body?.descrizione);
+    const n = await s.reapplyListinoAllBolle(); // riallinea tutte le bolle al nuovo listino
+    res.json({ ok: true, ...n });
+  } catch { err(res); }
 }
 export async function listinoMarcaSettore(req: Request, res: Response): Promise<void> {
   const raw = req.params.marca;
@@ -193,7 +198,20 @@ export async function marcaUpdate(req: Request, res: Response): Promise<void> {
   if (!marca.trim()) { res.status(400).json({ message: 'Marca non valida' }); return; }
   const sconto = Number(req.body?.sconto) || 0;
   const ricarico = Number(req.body?.ricarico) || 0;
-  try { await s.upsertMarca(marca, sconto, ricarico); res.json({ ok: true }); } catch { err(res); }
+  try {
+    await s.upsertMarca(marca, sconto, ricarico);
+    const n = await s.reapplyListinoAllBolle(); // riallinea tutte le bolle al nuovo sconto/ricarico
+    await s.logAudit(who(req), 'ricalcolo bolle', 'listino', marca, `sconto ${sconto}% ricarico ${ricarico}% -> ${n.righe} righe, ${n.bolle} bolle`);
+    res.json({ ok: true, ...n });
+  } catch { err(res); }
+}
+// Ricalcolo manuale di tutte le bolle dal listino (pulsante nel Listino)
+export async function listinoReapply(req: Request, res: Response): Promise<void> {
+  try {
+    const n = await s.reapplyListinoAllBolle();
+    await s.logAudit(who(req), 'ricalcolo bolle', 'listino', null, `${n.righe} righe, ${n.bolle} bolle`);
+    res.json({ ok: true, ...n });
+  } catch { err(res); }
 }
 
 export async function listinoImport(req: Request, res: Response): Promise<void> {

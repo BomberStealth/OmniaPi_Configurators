@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
-import { listListino, saveListino, deleteListino, listMarche, saveMarca, setMarcaSettore } from '../store';
+import { listListino, saveListino, deleteListino, listMarche, saveMarca, setMarcaSettore, reapplyListino } from '../store';
 import type { ListinoItem } from '../store';
 import { eur, n2, scontatoDa, finaleDa } from '../model';
 import { siglaMarca } from '../azienda';
@@ -90,6 +90,13 @@ export default function Listino() {
     } catch { alert('Operazione non riuscita.'); }
   };
 
+  // riallinea tutte le bolle ai prezzi del listino attuale (manuale)
+  const ricalcolaBolle = async () => {
+    if (!window.confirm('Riallineare TUTTE le bolle al listino attuale?\n\nRiprezza gli articoli collegati al listino e ricalcola i totali di ogni bolla. Le righe con prezzo modificato a mano NON vengono toccate. Procedere?')) return;
+    try { const n = await reapplyListino(); alert(`Fatto: ${n.righe} righe riprezzate, ${n.bolle} bolle ricalcolate.`); }
+    catch { alert('Operazione non riuscita.'); }
+  };
+
   const edit = (id: number, patch: Partial<ListinoItem>) =>
     setRows(rs => rs.map(r => (r.id === id ? { ...r, ...patch, _dirty: true } : r)));
   const addRow = () => {
@@ -136,6 +143,7 @@ export default function Listino() {
         Listino prezzi
         <div className="maioli-listino-tools">
           <input className="maioli-search" value={q} onChange={e => setQ(e.target.value)} placeholder="🔎 Cerca codice o descrizione…" />
+          <button className="btn btn-secondary btn-sm" onClick={ricalcolaBolle} title="Riallinea tutte le bolle ai prezzi del listino">🔄 Ricalcola bolle</button>
           <button className="btn btn-secondary btn-sm" onClick={() => fileRef.current?.click()}>⇧ CSV</button>
           <button className="btn btn-primary btn-sm" onClick={addRow}>+ Articolo</button>
           <input ref={fileRef} type="file" accept=".csv,.txt,.tsv" hidden onChange={onCsv} />

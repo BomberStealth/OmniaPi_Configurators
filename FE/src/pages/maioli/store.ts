@@ -391,6 +391,12 @@ export async function setMarcaSettore(marca: string, settore: string): Promise<v
   await jfetch(`${API}/listino/marca/${encodeURIComponent(marca)}/settore`, { method: 'PUT', body: JSON.stringify({ settore }) });
 }
 
+// riallinea TUTTE le bolle al listino attuale (riprezza righe collegate + ricalcola totali)
+export async function reapplyListino(): Promise<{ righe: number; bolle: number }> {
+  await requireApi();
+  return jfetch(`${API}/listino/reapply`, { method: 'POST' });
+}
+
 // ── Marche ──
 export async function listMarche(): Promise<Marca[]> {
   await requireApi();

@@ -866,6 +866,46 @@ export async function listListino(q: string, marca: string, settore?: string, li
   return rows as ListinoItem[];
 }
 
+// ─────────────── Riallineamento bolle al listino ───────────────
+// Ogni volta che il listino cambia (prezzo articolo o sconto/ricarico marca),
+// TUTTE le bolle non cestinate vengono riallineate:
+//  1) le righe collegate a un articolo di listino (listino_id) e NON modificate a
+//     mano (prezzo ancora = prezzo_listino, o snapshot assente) prendono il nuovo
+//     prezzo finale (listino - sconto installatore + ricarico azienda, per marca);
+//     le righe con prezzo forzato a mano NON si toccano.
+//  2) imponibile e totale di ogni bolla vengono ricalcolati.
+export async function reapplyListinoAllBolle(): Promise<{ righe: number; bolle: number }> {
+  const imp = await getImpostazioni();
+  // 1) riprezza le righe collegate al listino (non quelle modificate a mano)
+  const [r1] = (await pool.execute(
+    `UPDATE maioli_bolle_righe r
+       JOIN maioli_listino l ON l.id = r.listino_id
+       LEFT JOIN maioli_marche m ON m.marca = l.marca
+       JOIN maioli_bolle b ON b.id = r.bolla_id
+     SET r.prezzo = ROUND(l.prezzo * (1 - COALESCE(m.sconto,0)/100) * (1 + COALESCE(m.ricarico,0)/100), 2),
+         r.prezzo_listino = ROUND(l.prezzo * (1 - COALESCE(m.sconto,0)/100) * (1 + COALESCE(m.ricarico,0)/100), 2)
+     WHERE r.listino_id IS NOT NULL AND b.deleted_at IS NULL
+       AND (r.prezzo_listino IS NULL OR ABS(r.prezzo - r.prezzo_listino) < 0.005)`,
+  )) as [{ affectedRows: number }, unknown];
+  // 2a) ricalcola imponibile (manodopera + eventuale diritto di chiamata + materiali con qtaEff)
+  await pool.execute(
+    `UPDATE maioli_bolle b SET b.imponibile = ROUND(
+        (CASE WHEN b.costo_chiamata=1 THEN ? ELSE 0 END)
+        + COALESCE((SELECT SUM(x.ore*x.tariffa) FROM maioli_bolle_manodopera x WHERE x.bolla_id=b.id),0)
+        + COALESCE((SELECT SUM(
+             (CASE WHEN r.qta>0 THEN r.qta WHEN (TRIM(r.descrizione)<>'' OR TRIM(r.codice)<>'' OR r.prezzo<>0) THEN 1 ELSE 0 END) * r.prezzo
+           ) FROM maioli_bolle_righe r WHERE r.bolla_id=b.id),0)
+      , 2)
+     WHERE b.deleted_at IS NULL`,
+    [imp.costoChiamata],
+  );
+  // 2b) totale = imponibile + IVA
+  const [r2] = (await pool.execute(
+    `UPDATE maioli_bolle b SET b.totale = ROUND(b.imponibile * (1 + b.iva/100), 2) WHERE b.deleted_at IS NULL`,
+  )) as [{ affectedRows: number }, unknown];
+  return { righe: r1.affectedRows, bolle: r2.affectedRows };
+}
+
 // ─────────────── Marche (sconto installatore / ricarico azienda) ───────────────
 export async function listMarche(): Promise<Marca[]> {
   const [rows] = await pool.execute('SELECT marca, sconto, ricarico FROM maioli_marche');

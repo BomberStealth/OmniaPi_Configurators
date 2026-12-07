@@ -106,9 +106,21 @@ foglio + ricerca). **Firma in finestra** grande (no segni per sbaglio). Bolla
 ## Versione Maioli
 Ad OGNI modifica Maioli che verrà deployata, incrementare `MAIOLI_VERSION` in
 `FE/src/pages/maioli/version.ts` (chip in alto nell'header). Patch per
-correzioni/piccole aggiunte, minor per funzioni nuove. Attuale: **v1.29.2**.
+correzioni/piccole aggiunte, minor per funzioni nuove. Attuale: **v1.30.0**.
 Quando una modifica FE richiede nuove funzioni BE, alzare anche `BE_VERSION`
-(BE) e `REQUIRED_BE_VERSION` (FE) allo stesso numero. Attuale BE: **37**.
+(BE) e `REQUIRED_BE_VERSION` (FE) allo stesso numero. Attuale BE: **38**.
+
+## 🔁 Riallineamento bolle al listino (v1.30.0)
+`reapplyListinoAllBolle()` (service): quando il listino cambia, TUTTE le bolle non
+cestinate si riallineano. (1) Le righe collegate (`listino_id`) e NON modificate a
+mano (prezzo ancora = prezzo_listino, o snapshot NULL) prendono il nuovo finale
+(`listino.prezzo × (1−sconto/100) × (1+ricarico/100)` per marca); le righe con
+prezzo forzato a mano restano. (2) imponibile+totale ricalcolati in SQL (qtaEff +
+diritto di chiamata dalle impostazioni). Scatta in automatico dopo `marcaUpdate`
+(upsert sconto/ricarico) e `listinoUpdate`; pulsante manuale **🔄 Ricalcola bolle**
+nel Listino + rotta `POST /listino/reapply` (perm listino). BE_VERSION 38.
+NB: tocca anche bolle consegnate/da fatturare/fatturate (nessuna esclusione — da
+rivedere se un domani le fatturate vanno "congelate").
 
 ## 🏷 Import listino massivo + ordinamento (v1.29.0)
 Migrazione `036_listino_add.sql` (idempotente, pattern `INSERT ... SELECT ... WHERE
