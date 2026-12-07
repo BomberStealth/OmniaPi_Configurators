@@ -161,6 +161,12 @@ function MaioliInner() {
     return () => { window.removeEventListener('popstate', onPop); window.removeEventListener('keydown', onKey); };
   }, [closeModal]);
 
+  // segna sul body quando l'overlay è aperto → la stampa nasconde la pagina sotto
+  useEffect(() => {
+    document.body.classList.toggle('maioli-modal-open', !!modal);
+    return () => document.body.classList.remove('maioli-modal-open');
+  }, [modal]);
+
   const onModalSaved = (saved?: RapportoData) => {
     if (saved) { modalBaseline.current = snap(saved); setModal(m => (m ? { ...m, data: saved } : m)); }
     releaseLock();
