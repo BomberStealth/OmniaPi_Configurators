@@ -106,9 +106,28 @@ foglio + ricerca). **Firma in finestra** grande (no segni per sbaglio). Bolla
 ## Versione Maioli
 Ad OGNI modifica Maioli che verrà deployata, incrementare `MAIOLI_VERSION` in
 `FE/src/pages/maioli/version.ts` (chip in alto nell'header). Patch per
-correzioni/piccole aggiunte, minor per funzioni nuove. Attuale: **v1.30.2**.
+correzioni/piccole aggiunte, minor per funzioni nuove. Attuale: **v1.31.0**.
 Quando una modifica FE richiede nuove funzioni BE, alzare anche `BE_VERSION`
-(BE) e `REQUIRED_BE_VERSION` (FE) allo stesso numero. Attuale BE: **38**.
+(BE) e `REQUIRED_BE_VERSION` (FE) allo stesso numero. Attuale BE: **39**.
+
+## 🔎 Ricerca sinonimi + parole chiave per categoria (v1.31.0)
+Due meccanismi per far trovare gli articoli anche quando l'elettricista usa un
+nome diverso da quello in listino (es. chiama "scatola" la cassetta di derivazione):
+- **(A) Dizionario sinonimi**: mappa `SINONIMI` duplicata in `BE/.../service.ts` e
+  `FE/src/pages/maioli/sinonimi.ts` (scatola→cassetta, mammut→morsetto, cordina→fs17,
+  ciabatta→multipresa, faretto→proiettore, canalina→minicanale/canale,
+  trasfo→trasformatore). In ricerca ogni token viene espanso con `espandi()`: se cerchi
+  "scatola" il match scatta anche su righe che contengono "cassetta". Per aggiungere un
+  sinonimo basta estendere le DUE mappe (stesse chiavi).
+- **(B) Parole chiave per categoria**: tabella `maioli_cat_keywords` (migrazione 043,
+  PK marca+categoria) + `listCatKeywords()`/`setCatKeywords()`. In listino, quando una
+  categoria è aperta compare un campo **"🔎 Parole chiave"**: ci scrivi le parole
+  (separate da spazio/virgola) e TUTTI gli articoli di quella categoria diventano
+  raggiungibili con quelle parole. Rotte: `GET /listino/categorie-keywords` (lettura),
+  `PUT /listino/categoria/keywords` (perm listino). Per ora le keyword sono vuote (solo
+  il dizionario A è popolato), ma il meccanismo è attivo e usabile dalla pagina.
+Lato BE `listListino` fa LEFT JOIN su `maioli_cat_keywords` e il filtro ricerca include
+`ck.keywords LIKE ?`. BE_VERSION 39.
 
 ## 🔁 Riallineamento bolle al listino (v1.30.0)
 `reapplyListinoAllBolle()` (service): quando il listino cambia, TUTTE le bolle non

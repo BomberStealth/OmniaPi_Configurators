@@ -51,6 +51,8 @@ router.put('/listino/marca/:marca/settore', requirePerm('listino'), c.listinoMar
 router.delete('/listino/:id', requirePerm('listino'), c.listinoDelete as never);
 router.post('/listino/import', requirePerm('listino'), c.listinoImport as never);
 router.post('/listino/reapply', requirePerm('listino'), c.listinoReapply as never); // riallinea tutte le bolle al listino
+router.get('/listino/categorie-keywords', c.catKeywordsList as never); // parole chiave categorie (lettura: serve alla ricerca)
+router.put('/listino/categoria/keywords', requirePerm('listino'), c.catKeywordsSet as never);
 router.get('/marche', c.marcheList as never);
 router.put('/marche/:marca', requirePerm('listino'), c.marcaUpdate as never);
 

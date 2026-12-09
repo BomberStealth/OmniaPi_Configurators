@@ -55,6 +55,7 @@ export interface ListinoItem {
   categoria?: string;
   moduli?: number;
   settore?: string;
+  keywords?: string; // parole chiave della categoria (per la ricerca)
 }
 
 export interface Marca {
@@ -395,6 +396,17 @@ export async function setMarcaSettore(marca: string, settore: string): Promise<v
 export async function reapplyListino(): Promise<{ righe: number; bolle: number }> {
   await requireApi();
   return jfetch(`${API}/listino/reapply`, { method: 'POST' });
+}
+
+// ── Parole chiave per categoria (ricerca) ──
+export interface CatKeyword { marca: string; categoria: string; keywords: string; }
+export async function listCatKeywords(): Promise<CatKeyword[]> {
+  await requireApi();
+  return jfetch(`${API}/listino/categorie-keywords`);
+}
+export async function saveCatKeywords(marca: string, categoria: string, keywords: string): Promise<void> {
+  await requireApi();
+  await jfetch(`${API}/listino/categoria/keywords`, { method: 'PUT', body: JSON.stringify({ marca, categoria, keywords }) });
 }
 
 // ── Marche ──

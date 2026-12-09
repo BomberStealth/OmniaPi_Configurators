@@ -368,6 +368,11 @@
 .maioli-marca-flag { font-size: 10.5px; font-weight: 800; padding: 1px 8px; border-radius: 99px; white-space: nowrap; }
 .maioli-marca-flag.warn { background: rgba(225,29,42,0.18); color: #b91c1c; }
 .maioli-marca-flag.err { background: rgba(234,88,12,0.18); color: #c2410c; }
+
+/* parole chiave per categoria (ricerca sinonimi) */
+.maioli-catkw { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 8px 11px; margin: 6px 0 4px; background: rgba(37,99,235,0.06); border: 1px dashed var(--border); border-radius: var(--radius-xs); }
+.maioli-catkw-lbl { font-size: 11.5px; font-weight: 700; color: var(--text-muted); }
+.maioli-catkw input { flex: 1; min-width: 140px; padding: 7px 10px; border: 1px solid var(--border); border-radius: var(--radius-xs); font-size: 13px; background: #fff; }
 .maioli-acc-chevron { color: var(--accent); font-size: 12px; transition: transform 0.18s; }
 .maioli-acc-head.open .maioli-acc-chevron { transform: rotate(90deg); }
 .maioli-acc-sigla { font-size: 10px; font-weight: 800; letter-spacing: 0.03em; color: #fff; background: var(--accent); border-radius: 5px; padding: 2px 7px; }

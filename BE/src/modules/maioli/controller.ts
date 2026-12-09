@@ -205,6 +205,16 @@ export async function marcaUpdate(req: Request, res: Response): Promise<void> {
     res.json({ ok: true, ...n });
   } catch { err(res); }
 }
+// Parole chiave per categoria (ricerca sinonimi)
+export async function catKeywordsList(_req: Request, res: Response): Promise<void> {
+  try { res.json(await s.listCatKeywords()); } catch { err(res); }
+}
+export async function catKeywordsSet(req: Request, res: Response): Promise<void> {
+  const { marca, categoria, keywords } = req.body ?? {};
+  if (!String(marca ?? '').trim() || !String(categoria ?? '').trim()) { res.status(400).json({ message: 'Marca e categoria obbligatorie' }); return; }
+  try { await s.setCatKeywords(String(marca), String(categoria), String(keywords ?? '')); res.json({ ok: true }); } catch { err(res); }
+}
+
 // Ricalcolo manuale di tutte le bolle dal listino (pulsante nel Listino)
 export async function listinoReapply(req: Request, res: Response): Promise<void> {
   try {

@@ -317,6 +317,7 @@ export interface ListinoItem {
   moduli: number;
   attivo: number;
   settore: string;    // elettrico/idraulico/entrambi (filtra l'autocomplete materiali)
+  keywords?: string;  // parole chiave della categoria (da JOIN cat_keywords, per la ricerca)
 }
 
 export interface Marca {
@@ -835,16 +836,34 @@ export async function unlockBolla(id: number, user: string): Promise<void> {
 }
 
 // ─────────────────────────── Listino ───────────────────────────
+// Dizionario sinonimi (A): parola digitata (minuscolo) -> parole da cercare in più.
+// Es. "scatola" trova anche "cassetta". Ampliabile liberamente.
+export const SINONIMI: Record<string, string[]> = {
+  scatola: ['cassetta'], scatole: ['cassetta'], scatoletta: ['cassetta'],
+  mammut: ['morsetto'], mammuth: ['morsetto'],
+  cordina: ['fs17'], cordine: ['fs17'],
+  ciabatta: ['multipresa'], ciabatte: ['multipresa'],
+  faretto: ['proiettore'], faretti: ['proiettore'],
+  canalina: ['minicanale', 'canale'], canaline: ['minicanale', 'canale'],
+  trasfo: ['trasformatore'],
+};
+
 export async function listListino(q: string, marca: string, settore?: string, limit = 5000): Promise<ListinoItem[]> {
   const where: string[] = [];
   const params: (string | number)[] = [];
   if (q && q.trim()) {
-    // ricerca a parole: ogni token deve comparire in codice/descrizione/categoria (AND)
+    // ricerca a parole: ogni token (o un suo sinonimo) deve comparire in
+    // codice/descrizione/categoria/parole-chiave-categoria (AND fra i token)
     const tokens = q.trim().split(/\s+/).slice(0, 6);
     for (const tok of tokens) {
-      const like = `%${tok}%`;
-      where.push('(l.codice LIKE ? OR l.descrizione LIKE ? OR l.categoria LIKE ?)');
-      params.push(like, like, like);
+      const words = [tok, ...(SINONIMI[tok.toLowerCase()] ?? [])];
+      const ors: string[] = [];
+      for (const w of words) {
+        const like = `%${w}%`;
+        ors.push('l.codice LIKE ?', 'l.descrizione LIKE ?', 'l.categoria LIKE ?', 'ck.keywords LIKE ?');
+        params.push(like, like, like, like);
+      }
+      where.push('(' + ors.join(' OR ') + ')');
     }
   }
   if (marca && marca.trim()) {
@@ -857,13 +876,28 @@ export async function listListino(q: string, marca: string, settore?: string, li
     params.push(sanitizeSettore(settore));
   }
   const sql = `SELECT l.id, l.marca, l.codice, l.descrizione, l.um, l.prezzo, l.categoria, l.moduli, l.attivo, l.settore,
-      COALESCE(m.sconto, 0) AS sconto, COALESCE(m.ricarico, 0) AS ricarico
+      COALESCE(m.sconto, 0) AS sconto, COALESCE(m.ricarico, 0) AS ricarico, COALESCE(ck.keywords, '') AS keywords
     FROM maioli_listino l
     LEFT JOIN maioli_marche m ON m.marca = l.marca
+    LEFT JOIN maioli_cat_keywords ck ON ck.marca = l.marca AND ck.categoria = l.categoria
     ${where.length ? 'WHERE ' + where.join(' AND ') : ''}
     ORDER BY l.marca ASC, l.categoria ASC, l.codice ASC, l.descrizione ASC LIMIT ${lim(limit)}`;
   const [rows] = await pool.execute(sql, params);
   return rows as ListinoItem[];
+}
+
+// ─────────────── Parole chiave per categoria (ricerca) ───────────────
+export interface CatKeyword { marca: string; categoria: string; keywords: string; }
+export async function listCatKeywords(): Promise<CatKeyword[]> {
+  const [rows] = await pool.execute('SELECT marca, categoria, keywords FROM maioli_cat_keywords');
+  return rows as CatKeyword[];
+}
+export async function setCatKeywords(marca: string, categoria: string, keywords: string): Promise<void> {
+  await pool.execute(
+    `INSERT INTO maioli_cat_keywords (marca, categoria, keywords) VALUES (?, ?, ?)
+     ON DUPLICATE KEY UPDATE keywords = VALUES(keywords)`,
+    [marca, categoria, String(keywords ?? '').slice(0, 255)],
+  );
 }
 
 // ─────────────── Riallineamento bolle al listino ───────────────

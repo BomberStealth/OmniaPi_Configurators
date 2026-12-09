@@ -1,8 +1,9 @@
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
-import { listListino, saveListino, deleteListino, listMarche, saveMarca, setMarcaSettore, reapplyListino } from '../store';
+import { listListino, saveListino, deleteListino, listMarche, saveMarca, setMarcaSettore, reapplyListino, listCatKeywords, saveCatKeywords } from '../store';
 import type { ListinoItem } from '../store';
 import { eur, n2, scontatoDa, finaleDa } from '../model';
 import { siglaMarca } from '../azienda';
+import { espandi } from '../sinonimi';
 
 type Row = ListinoItem & { _dirty?: boolean; _new?: boolean };
 interface MarcaSet { sconto: string; ricarico: string; dirty?: boolean }
@@ -14,6 +15,8 @@ export default function Listino() {
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState<Set<string>>(new Set());
   const [openCat, setOpenCat] = useState<Set<string>>(new Set());
+  const [catKw, setCatKw] = useState<Record<string, string>>({});   // parole chiave salvate (marca::cat)
+  const [kwDraft, setKwDraft] = useState<Record<string, string>>({}); // modifiche in corso
   const fileRef = useRef<HTMLInputElement>(null);
 
   const load = useCallback(async () => {
@@ -24,6 +27,7 @@ export default function Listino() {
     let marche: { marca: string; sconto: number; ricarico: number }[] = [];
     try { items = await listListino('', '', true); } catch { items = []; }
     try { marche = await listMarche(); } catch { marche = []; }
+    try { const cks = await listCatKeywords(); const km: Record<string, string> = {}; for (const c of cks) km[`${c.marca}::${c.categoria}`] = c.keywords; setCatKw(km); } catch { /* BE vecchio */ }
     setRows(items);
     const s: Record<string, MarcaSet> = {};
     for (const it of items) s[it.marca] = { sconto: String(it.sconto ?? 0), ricarico: String(it.ricarico ?? 0) };
@@ -36,9 +40,15 @@ export default function Listino() {
 
   const groups = useMemo(() => {
     const s = q.trim().toLowerCase();
+    const tokens = s ? s.split(/\s+/).slice(0, 6) : [];
     const map = new Map<string, Row[]>();
     for (const r of rows) {
-      if (s && !(`${r.codice} ${r.descrizione} ${r.categoria ?? ''}`.toLowerCase().includes(s))) continue;
+      if (tokens.length) {
+        const hay = `${r.codice} ${r.descrizione} ${r.categoria ?? ''} ${r.keywords ?? ''}`.toLowerCase();
+        // ogni token (o un suo sinonimo) deve comparire
+        const ok = tokens.every(tok => espandi(tok).some(w => hay.includes(w.toLowerCase())));
+        if (!ok) continue;
+      }
       const k = r.marca || 'Generico';
       if (!map.has(k)) map.set(k, []);
       map.get(k)!.push(r);
@@ -88,6 +98,31 @@ export default function Listino() {
       await setMarcaSettore(marca, settore);
       setRows(rs => rs.map(r => (r.marca === marca ? { ...r, settore } : r)));
     } catch { alert('Operazione non riuscita.'); }
+  };
+
+  // ── Parole chiave per categoria (B) ──
+  const kwKey = (marca: string, cat: string) => `${marca}::${cat}`;
+  const salvaKw = async (marca: string, cat: string) => {
+    const key = kwKey(marca, cat);
+    const val = (kwDraft[key] ?? catKw[key] ?? '').trim();
+    try {
+      await saveCatKeywords(marca, cat, val);
+      setCatKw(m => ({ ...m, [key]: val }));
+      setKwDraft(d => { const n = { ...d }; delete n[key]; return n; });
+    } catch { alert('Salvataggio parole chiave non riuscito.'); }
+  };
+  const renderCatKw = (marca: string, cat: string) => {
+    if (cat === SENZA_CAT) return null;
+    const key = kwKey(marca, cat);
+    const val = kwDraft[key] ?? catKw[key] ?? '';
+    const dirty = val !== (catKw[key] ?? '');
+    return (
+      <div className="maioli-catkw">
+        <span className="maioli-catkw-lbl">🔑 Parole chiave ricerca</span>
+        <input value={val} onChange={e => setKwDraft(d => ({ ...d, [key]: e.target.value }))} placeholder="es. scatola, scatole, tonda" />
+        <button className="btn btn-primary btn-sm" disabled={!dirty} onClick={() => salvaKw(marca, cat)}>Salva</button>
+      </div>
+    );
   };
 
   // riallinea tutte le bolle ai prezzi del listino attuale (manuale)
@@ -217,7 +252,7 @@ export default function Listino() {
                       <span>Codice</span><span>Descrizione</span><span>UM</span><span className="r">Listino</span><span className="r">Scontato</span><span className="r">Finale</span><span />
                     </div>
                     {!useSubs
-                      ? items.map(renderRow)
+                      ? <>{renderCatKw(marca, subs[0]?.[0] ?? '')}{items.map(renderRow)}</>
                       : subs.map(([cat, its]) => (
                           <div className="maioli-subacc" key={cat}>
                             <button type="button" className={`maioli-subacc-head${isCatOpen(marca, cat) ? ' open' : ''}`} onClick={() => toggleCat(marca, cat)}>
@@ -225,7 +260,7 @@ export default function Listino() {
                               <span className="maioli-subacc-name">{cat}</span>
                               <span className="maioli-subacc-count">{its.length}</span>
                             </button>
-                            {isCatOpen(marca, cat) && its.map(renderRow)}
+                            {isCatOpen(marca, cat) && <>{renderCatKw(marca, cat)}{its.map(renderRow)}</>}
                           </div>
                         ))}
                   </div>
