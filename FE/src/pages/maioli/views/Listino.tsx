@@ -163,6 +163,8 @@ export default function Listino() {
         <div className="maioli-acc">
           {groups.map(([marca, items]) => {
             const ms = getSet(marca);
+            const noRic = n2(ms.ricarico) <= 0;                      // marca senza ricarico
+            const nZero = items.filter(r => !n2(r.prezzo)).length;    // articoli a prezzo 0
             const renderRow = (r: Row) => (
               <div className={`maioli-ltr${r._dirty ? ' dirty' : ''}`} key={r.id}>
                 <input className="cod" value={r.codice} onChange={e => edit(r.id, { codice: e.target.value })} placeholder="Codice" />
@@ -186,10 +188,12 @@ export default function Listino() {
             const useSubs = subs.length > 1; // più serie/tipi → sotto-accordion
             return (
               <div className="maioli-acc-group" key={marca}>
-                <button type="button" className={`maioli-acc-head${isOpen(marca) ? ' open' : ''}`} onClick={() => toggle(marca)}>
+                <button type="button" className={`maioli-acc-head${isOpen(marca) ? ' open' : ''}${noRic ? ' marca-noric' : ''}`} onClick={() => toggle(marca)}>
                   <span className="maioli-acc-chevron">▸</span>
                   <span className="maioli-acc-sigla">{siglaMarca(marca)}</span>
                   <span className="maioli-acc-marca">{marca}</span>
+                  {noRic ? <span className="maioli-marca-flag warn" title="Nessun ricarico azienda impostato per questa marca">⚠ no ricarico</span> : null}
+                  {nZero > 0 ? <span className="maioli-marca-flag err" title={`${nZero} articoli senza prezzo (0)`}>€0 ×{nZero}</span> : null}
                   <span className="maioli-acc-count">{items.length}</span>
                 </button>
                 {isOpen(marca) && (

@@ -362,6 +362,12 @@
 .maioli-acc-group { border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; }
 .maioli-acc-head { display: flex; align-items: center; gap: 10px; width: 100%; padding: 11px 14px; background: var(--glass); border: none; cursor: pointer; font-size: 14px; font-weight: 800; color: var(--text); }
 .maioli-acc-head:hover { background: var(--glass-hover); }
+/* marca senza ricarico → sfondo rosso (avviso a tendina chiusa) */
+.maioli-acc-head.marca-noric { background: rgba(225,29,42,0.12); box-shadow: inset 3px 0 0 #e11d2a; }
+.maioli-acc-head.marca-noric:hover { background: rgba(225,29,42,0.18); }
+.maioli-marca-flag { font-size: 10.5px; font-weight: 800; padding: 1px 8px; border-radius: 99px; white-space: nowrap; }
+.maioli-marca-flag.warn { background: rgba(225,29,42,0.18); color: #b91c1c; }
+.maioli-marca-flag.err { background: rgba(234,88,12,0.18); color: #c2410c; }
 .maioli-acc-chevron { color: var(--accent); font-size: 12px; transition: transform 0.18s; }
 .maioli-acc-head.open .maioli-acc-chevron { transform: rotate(90deg); }
 .maioli-acc-sigla { font-size: 10px; font-weight: 800; letter-spacing: 0.03em; color: #fff; background: var(--accent); border-radius: 5px; padding: 2px 7px; }
