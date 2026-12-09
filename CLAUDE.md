@@ -106,9 +106,20 @@ foglio + ricerca). **Firma in finestra** grande (no segni per sbaglio). Bolla
 ## Versione Maioli
 Ad OGNI modifica Maioli che verrà deployata, incrementare `MAIOLI_VERSION` in
 `FE/src/pages/maioli/version.ts` (chip in alto nell'header). Patch per
-correzioni/piccole aggiunte, minor per funzioni nuove. Attuale: **v1.32.0**.
+correzioni/piccole aggiunte, minor per funzioni nuove. Attuale: **v1.32.1**.
 Quando una modifica FE richiede nuove funzioni BE, alzare anche `BE_VERSION`
 (BE) e `REQUIRED_BE_VERSION` (FE) allo stesso numero. Attuale BE: **40**.
+
+## 🏷 Codici Gewiss senza "GW" + BM GROUP raccordi/pressacavi (v1.32.1)
+- **Gewiss**: tolto il prefisso `GW` dai codici (es. `GW20501` → `20501`), così in
+  tendina/listino non si legge "GEW · GW…". La migrazione `045` ora inserisce i
+  codici già senza GW **e** in testa ha una `UPDATE … SUBSTRING(codice,3) WHERE
+  marca='Gewiss' AND codice LIKE 'GW%'` (idempotente: dopo il rename nessuna riga
+  `GW%` resta) per sistemare le righe eventualmente già inserite col vecchio codice.
+- **BM GROUP** (migrazione `046`): raccordi tubo-tubo IP67 (TP7TT), tubo-guaina
+  IP67/IP65 (TP7TG, pari + ridotti), tubo-scatola IP67 (TP7TS), curve 90° (TP7CR),
+  guaina-scatola girevoli IP65 (TP5RGM) e pressacavi nylon IP68 passo PG (4007–4048).
+  45 articoli, settore elettrico, prezzi stima.
 
 ## 🔤 Dizionario sinonimi gestibile da pagina + Gewiss (v1.32.0)
 - **Sinonimi (A) spostati dal codice al DB**: tabella `maioli_sinonimi`
