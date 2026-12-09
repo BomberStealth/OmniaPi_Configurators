@@ -23,6 +23,7 @@ export const MARCA_SIGLE: Record<string, string> = {
   Telecomunicazioni: 'TEL',
   'BM GROUP': 'BMM',
   Gewiss: 'GEW',
+  Schneider: 'SNR',
 };
 export const siglaMarca = (marca: string): string =>
   MARCA_SIGLE[marca] ?? ((marca || '').replace(/[^a-zA-Z]/g, '').slice(0, 3).toUpperCase() || '—');

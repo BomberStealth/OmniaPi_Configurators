@@ -106,9 +106,14 @@ foglio + ricerca). **Firma in finestra** grande (no segni per sbaglio). Bolla
 ## Versione Maioli
 Ad OGNI modifica Maioli che verrà deployata, incrementare `MAIOLI_VERSION` in
 `FE/src/pages/maioli/version.ts` (chip in alto nell'header). Patch per
-correzioni/piccole aggiunte, minor per funzioni nuove. Attuale: **v1.32.1**.
+correzioni/piccole aggiunte, minor per funzioni nuove. Attuale: **v1.32.2**.
 Quando una modifica FE richiede nuove funzioni BE, alzare anche `BE_VERSION`
 (BE) e `REQUIRED_BE_VERSION` (FE) allo stesso numero. Attuale BE: **40**.
+
+## 🏷 Schneider (v1.32.2)
+Nuova marca **Schneider** (sigla `SNR` in `azienda.ts`), migrazione `047`: tubo
+rigido PVC Tubafroid D.16–50 (prezzo €/m, um `m`) + fascette fissatubo Sarel/Mureva
+(ENN47930 D.16-32, ENN47960 D.40-63) a **prezzo al pezzo** (um `pz`). Settore elettrico.
 
 ## 🏷 Codici Gewiss senza "GW" + BM GROUP raccordi/pressacavi (v1.32.1)
 - **Gewiss**: tolto il prefisso `GW` dai codici (es. `GW20501` → `20501`), così in
