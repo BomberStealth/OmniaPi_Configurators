@@ -838,15 +838,44 @@ export async function unlockBolla(id: number, user: string): Promise<void> {
 // ─────────────────────────── Listino ───────────────────────────
 // Dizionario sinonimi (A): parola digitata (minuscolo) -> parole da cercare in più.
 // Es. "scatola" trova anche "cassetta". Ampliabile liberamente.
-export const SINONIMI: Record<string, string[]> = {
-  scatola: ['cassetta'], scatole: ['cassetta'], scatoletta: ['cassetta'],
-  mammut: ['morsetto'], mammuth: ['morsetto'],
-  cordina: ['fs17'], cordine: ['fs17'],
-  ciabatta: ['multipresa'], ciabatte: ['multipresa'],
-  faretto: ['proiettore'], faretti: ['proiettore'],
-  canalina: ['minicanale', 'canale'], canaline: ['minicanale', 'canale'],
-  trasfo: ['trasformatore'],
-};
+// ─────────────── Sinonimi di ricerca (A) — ora su DB, gestibili da pagina ───────────────
+export interface Sinonimo { parola: string; espansioni: string; }
+let _sinCache: Record<string, string[]> | null = null;
+async function loadSinonimiMap(): Promise<Record<string, string[]>> {
+  if (_sinCache) return _sinCache;
+  const map: Record<string, string[]> = {};
+  try {
+    const [rows] = await pool.execute('SELECT parola, espansioni FROM maioli_sinonimi');
+    for (const r of rows as Sinonimo[]) {
+      const key = String(r.parola ?? '').trim().toLowerCase();
+      if (!key) continue;
+      map[key] = String(r.espansioni ?? '').split(/[\s,]+/).map(s => s.trim()).filter(Boolean);
+    }
+  } catch { /* tabella non ancora migrata: nessun sinonimo */ }
+  _sinCache = map;
+  return map;
+}
+function invalidateSinonimi() { _sinCache = null; }
+
+export async function listSinonimi(): Promise<Sinonimo[]> {
+  const [rows] = await pool.execute('SELECT parola, espansioni FROM maioli_sinonimi ORDER BY parola ASC');
+  return rows as Sinonimo[];
+}
+export async function setSinonimo(parola: string, espansioni: string): Promise<void> {
+  const p = String(parola ?? '').trim().toLowerCase().slice(0, 80);
+  if (!p) throw new Error('parola mancante');
+  const e = String(espansioni ?? '').trim().slice(0, 255);
+  await pool.execute(
+    `INSERT INTO maioli_sinonimi (parola, espansioni) VALUES (?, ?)
+     ON DUPLICATE KEY UPDATE espansioni = VALUES(espansioni)`,
+    [p, e],
+  );
+  invalidateSinonimi();
+}
+export async function delSinonimo(parola: string): Promise<void> {
+  await pool.execute('DELETE FROM maioli_sinonimi WHERE parola = ?', [String(parola ?? '').trim().toLowerCase()]);
+  invalidateSinonimi();
+}
 
 export async function listListino(q: string, marca: string, settore?: string, limit = 5000): Promise<ListinoItem[]> {
   const where: string[] = [];
@@ -854,9 +883,10 @@ export async function listListino(q: string, marca: string, settore?: string, li
   if (q && q.trim()) {
     // ricerca a parole: ogni token (o un suo sinonimo) deve comparire in
     // codice/descrizione/categoria/parole-chiave-categoria (AND fra i token)
+    const sinMap = await loadSinonimiMap();
     const tokens = q.trim().split(/\s+/).slice(0, 6);
     for (const tok of tokens) {
-      const words = [tok, ...(SINONIMI[tok.toLowerCase()] ?? [])];
+      const words = [tok, ...(sinMap[tok.toLowerCase()] ?? [])];
       const ors: string[] = [];
       for (const w of words) {
         const like = `%${w}%`;

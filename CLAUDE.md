@@ -106,9 +106,26 @@ foglio + ricerca). **Firma in finestra** grande (no segni per sbaglio). Bolla
 ## Versione Maioli
 Ad OGNI modifica Maioli che verrà deployata, incrementare `MAIOLI_VERSION` in
 `FE/src/pages/maioli/version.ts` (chip in alto nell'header). Patch per
-correzioni/piccole aggiunte, minor per funzioni nuove. Attuale: **v1.31.0**.
+correzioni/piccole aggiunte, minor per funzioni nuove. Attuale: **v1.32.0**.
 Quando una modifica FE richiede nuove funzioni BE, alzare anche `BE_VERSION`
-(BE) e `REQUIRED_BE_VERSION` (FE) allo stesso numero. Attuale BE: **39**.
+(BE) e `REQUIRED_BE_VERSION` (FE) allo stesso numero. Attuale BE: **40**.
+
+## 🔤 Dizionario sinonimi gestibile da pagina + Gewiss (v1.32.0)
+- **Sinonimi (A) spostati dal codice al DB**: tabella `maioli_sinonimi`
+  (migrazione 044, PK `parola`, colonna `espansioni`). Seed UNA-TANTUM del
+  dizionario storico guardato da flag `sinonimi_seed_v1` (se cancelli una parola
+  dalla pagina NON torna al reboot). BE: cache in `service.ts` (`loadSinonimiMap`,
+  invalidata su scrittura) usata in `listListino`; `listSinonimi`/`setSinonimo`/
+  `delSinonimo`. Rotte `GET /listino/sinonimi` (lettura), `PUT /listino/sinonimi`,
+  `DELETE /listino/sinonimi/:parola` (perm listino). FE: `sinonimi.ts` ora tiene
+  solo la mappa runtime + `setSinonimi()` (popolata dal fetch) + `espandi()`.
+  **Pannello "🔤 Sinonimi di ricerca"** in cima alla pagina Listino (collassabile):
+  aggiungi/modifica/cancella parola→associate. `store.ts`: `Sinonimo`,
+  `listSinonimi`/`saveSinonimo`/`delSinonimo`. BE_VERSION 40.
+- **Gewiss (sigla GEW)**: migrazione `045_listino_gewiss.sql` — System White
+  (comandi, prese), 27 COMBI (contenitori parete IP40/IP55), placche stagne
+  incasso IP55/IP65, supporti+placche System. Prezzi stima (IVA escl.), settore
+  elettrico. Sigla `Gewiss='GEW'` in `azienda.ts MARCA_SIGLE`.
 
 ## 🔎 Ricerca sinonimi + parole chiave per categoria (v1.31.0)
 Due meccanismi per far trovare gli articoli anche quando l'elettricista usa un

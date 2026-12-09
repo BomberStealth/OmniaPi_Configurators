@@ -214,6 +214,20 @@ export async function catKeywordsSet(req: Request, res: Response): Promise<void>
   if (!String(marca ?? '').trim() || !String(categoria ?? '').trim()) { res.status(400).json({ message: 'Marca e categoria obbligatorie' }); return; }
   try { await s.setCatKeywords(String(marca), String(categoria), String(keywords ?? '')); res.json({ ok: true }); } catch { err(res); }
 }
+// Dizionario sinonimi di ricerca (A) — gestibile da pagina
+export async function sinonimiList(_req: Request, res: Response): Promise<void> {
+  try { res.json(await s.listSinonimi()); } catch { err(res); }
+}
+export async function sinonimoSet(req: Request, res: Response): Promise<void> {
+  const { parola, espansioni } = req.body ?? {};
+  if (!String(parola ?? '').trim()) { res.status(400).json({ message: 'Parola obbligatoria' }); return; }
+  try { await s.setSinonimo(String(parola), String(espansioni ?? '')); res.json({ ok: true }); } catch { err(res); }
+}
+export async function sinonimoDel(req: Request, res: Response): Promise<void> {
+  const parola = String(req.params.parola ?? '').trim();
+  if (!parola) { res.status(400).json({ message: 'Parola obbligatoria' }); return; }
+  try { await s.delSinonimo(parola); res.json({ ok: true }); } catch { err(res); }
+}
 
 // Ricalcolo manuale di tutte le bolle dal listino (pulsante nel Listino)
 export async function listinoReapply(req: Request, res: Response): Promise<void> {

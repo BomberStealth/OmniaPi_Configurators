@@ -22,6 +22,7 @@ export const MARCA_SIGLE: Record<string, string> = {
   Palazzoli: 'PAL',
   Telecomunicazioni: 'TEL',
   'BM GROUP': 'BMM',
+  Gewiss: 'GEW',
 };
 export const siglaMarca = (marca: string): string =>
   MARCA_SIGLE[marca] ?? ((marca || '').replace(/[^a-zA-Z]/g, '').slice(0, 3).toUpperCase() || '—');

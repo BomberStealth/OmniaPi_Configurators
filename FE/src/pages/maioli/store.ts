@@ -409,6 +409,21 @@ export async function saveCatKeywords(marca: string, categoria: string, keywords
   await jfetch(`${API}/listino/categoria/keywords`, { method: 'PUT', body: JSON.stringify({ marca, categoria, keywords }) });
 }
 
+// ── Dizionario sinonimi di ricerca (A) — gestibile da pagina ──
+export interface Sinonimo { parola: string; espansioni: string; }
+export async function listSinonimi(): Promise<Sinonimo[]> {
+  await requireApi();
+  return jfetch(`${API}/listino/sinonimi`);
+}
+export async function saveSinonimo(parola: string, espansioni: string): Promise<void> {
+  await requireApi();
+  await jfetch(`${API}/listino/sinonimi`, { method: 'PUT', body: JSON.stringify({ parola, espansioni }) });
+}
+export async function delSinonimo(parola: string): Promise<void> {
+  await requireApi();
+  await jfetch(`${API}/listino/sinonimi/${encodeURIComponent(parola)}`, { method: 'DELETE' });
+}
+
 // ── Marche ──
 export async function listMarche(): Promise<Marca[]> {
   await requireApi();

@@ -1,9 +1,9 @@
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
-import { listListino, saveListino, deleteListino, listMarche, saveMarca, setMarcaSettore, reapplyListino, listCatKeywords, saveCatKeywords } from '../store';
-import type { ListinoItem } from '../store';
+import { listListino, saveListino, deleteListino, listMarche, saveMarca, setMarcaSettore, reapplyListino, listCatKeywords, saveCatKeywords, listSinonimi, saveSinonimo, delSinonimo } from '../store';
+import type { ListinoItem, Sinonimo } from '../store';
 import { eur, n2, scontatoDa, finaleDa } from '../model';
 import { siglaMarca } from '../azienda';
-import { espandi } from '../sinonimi';
+import { espandi, setSinonimi } from '../sinonimi';
 
 type Row = ListinoItem & { _dirty?: boolean; _new?: boolean };
 interface MarcaSet { sconto: string; ricarico: string; dirty?: boolean }
@@ -17,6 +17,10 @@ export default function Listino() {
   const [openCat, setOpenCat] = useState<Set<string>>(new Set());
   const [catKw, setCatKw] = useState<Record<string, string>>({});   // parole chiave salvate (marca::cat)
   const [kwDraft, setKwDraft] = useState<Record<string, string>>({}); // modifiche in corso
+  const [sinList, setSinList] = useState<Sinonimo[]>([]);            // dizionario sinonimi (A)
+  const [sinOpen, setSinOpen] = useState(false);                    // pannello sinonimi aperto?
+  const [sinNew, setSinNew] = useState<{ parola: string; espansioni: string }>({ parola: '', espansioni: '' });
+  const [sinDraft, setSinDraft] = useState<Record<string, string>>({}); // modifiche espansioni in corso
   const fileRef = useRef<HTMLInputElement>(null);
 
   const load = useCallback(async () => {
@@ -28,6 +32,7 @@ export default function Listino() {
     try { items = await listListino('', '', true); } catch { items = []; }
     try { marche = await listMarche(); } catch { marche = []; }
     try { const cks = await listCatKeywords(); const km: Record<string, string> = {}; for (const c of cks) km[`${c.marca}::${c.categoria}`] = c.keywords; setCatKw(km); } catch { /* BE vecchio */ }
+    try { const sl = await listSinonimi(); setSinList(sl); setSinonimi(sl); } catch { /* BE vecchio: nessun sinonimo */ }
     setRows(items);
     const s: Record<string, MarcaSet> = {};
     for (const it of items) s[it.marca] = { sconto: String(it.sconto ?? 0), ricarico: String(it.ricarico ?? 0) };
@@ -125,6 +130,26 @@ export default function Listino() {
     );
   };
 
+  // ── Dizionario sinonimi (A) ──
+  const salvaSin = async (parola: string, espansioni: string) => {
+    const p = parola.trim().toLowerCase();
+    if (!p) return;
+    try {
+      await saveSinonimo(p, espansioni);
+      const sl = await listSinonimi();
+      setSinList(sl); setSinonimi(sl);
+      setSinNew({ parola: '', espansioni: '' });
+    } catch { alert('Salvataggio sinonimo non riuscito.'); }
+  };
+  const rimuoviSin = async (parola: string) => {
+    if (!window.confirm(`Eliminare il sinonimo "${parola}"?`)) return;
+    try {
+      await delSinonimo(parola);
+      const sl = await listSinonimi();
+      setSinList(sl); setSinonimi(sl);
+    } catch { alert('Eliminazione non riuscita.'); }
+  };
+
   // riallinea tutte le bolle ai prezzi del listino attuale (manuale)
   const ricalcolaBolle = async () => {
     if (!window.confirm('Riallineare TUTTE le bolle al listino attuale?\n\nRiprezza gli articoli collegati al listino e ricalcola i totali di ogni bolla. Le righe con prezzo modificato a mano NON vengono toccate. Procedere?')) return;
@@ -188,6 +213,43 @@ export default function Listino() {
         <b>Listino</b> = prezzo di listino · <b>Scontato</b> = listino − sconto installatore (quello che paghi) ·
         <b> Finale</b> = scontato + ricarico azienda (quello che va in bolla). Sconto e ricarico si impostano per marca.
         La tendina <b>⚡/💧</b> su ogni riga imposta il <b>reparto</b>: in bolla, aggiungendo materiale, ognuno vede solo gli articoli del suo settore (⚡💧 = entrambi).
+      </div>
+
+      {/* ── Dizionario sinonimi di ricerca (A) ── */}
+      <div className="maioli-sin">
+        <button type="button" className={`maioli-sin-head${sinOpen ? ' open' : ''}`} onClick={() => setSinOpen(o => !o)}>
+          <span className="maioli-acc-chevron">▸</span>
+          🔤 Sinonimi di ricerca <span className="maioli-sin-count">{sinList.length}</span>
+        </button>
+        {sinOpen && (
+          <div className="maioli-sin-body">
+            <div className="maioli-sin-hint">
+              Se scrivi la <b>parola</b> qui a sinistra, la ricerca cerca anche le <b>parole associate</b> a destra.
+              Es. <i>scatola → cassetta</i>: cercando "scatola" trovi le cassette. Più parole associate separate da spazio.
+            </div>
+            <div className="maioli-sin-new">
+              <input value={sinNew.parola} onChange={e => setSinNew(s => ({ ...s, parola: e.target.value }))} placeholder="parola (es. scatola)" />
+              <span className="maioli-sin-arrow">→</span>
+              <input value={sinNew.espansioni} onChange={e => setSinNew(s => ({ ...s, espansioni: e.target.value }))} placeholder="cerca anche (es. cassetta)" />
+              <button className="btn btn-primary btn-sm" disabled={!sinNew.parola.trim() || !sinNew.espansioni.trim()} onClick={() => salvaSin(sinNew.parola, sinNew.espansioni)}>+ Aggiungi</button>
+            </div>
+            {sinList.length === 0
+              ? <div className="maioli-empty">Nessun sinonimo. Aggiungine uno qui sopra.</div>
+              : sinList.map(sn => {
+                  const val = sinDraft[sn.parola] ?? sn.espansioni;
+                  const dirty = val !== sn.espansioni;
+                  return (
+                    <div className="maioli-sin-row" key={sn.parola}>
+                      <span className="maioli-sin-parola">{sn.parola}</span>
+                      <span className="maioli-sin-arrow">→</span>
+                      <input value={val} onChange={e => setSinDraft(d => ({ ...d, [sn.parola]: e.target.value }))} placeholder="cerca anche…" />
+                      <button className="btn btn-primary btn-sm" disabled={!dirty} onClick={() => salvaSin(sn.parola, val)}>Salva</button>
+                      <button className="btn-trash" title="Elimina" onClick={() => rimuoviSin(sn.parola)}>🗑</button>
+                    </div>
+                  );
+                })}
+          </div>
+        )}
       </div>
 
       {loading ? (
