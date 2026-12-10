@@ -106,9 +106,23 @@ foglio + ricerca). **Firma in finestra** grande (no segni per sbaglio). Bolla
 ## Versione Maioli
 Ad OGNI modifica Maioli che verrà deployata, incrementare `MAIOLI_VERSION` in
 `FE/src/pages/maioli/version.ts` (chip in alto nell'header). Patch per
-correzioni/piccole aggiunte, minor per funzioni nuove. Attuale: **v1.32.2**.
+correzioni/piccole aggiunte, minor per funzioni nuove. Attuale: **v1.33.0**.
 Quando una modifica FE richiede nuove funzioni BE, alzare anche `BE_VERSION`
 (BE) e `REQUIRED_BE_VERSION` (FE) allo stesso numero. Attuale BE: **40**.
+
+## 🏷 Vimar Plana/Arké/Eikon + varianti colore + Hager commutatori (v1.33.0)
+- Migrazione `048_listino_vimar_plana_arke_eikon.sql` (163 INSERT, marca **Vimar**):
+  Plana (14xxx), Arké (19xxx), Eikon (20xxx) — comandi/prese, supporti, placche,
+  domotica View Wireless + frontalini + gateway; moduli universali (03981/03982/
+  03925); contenitori/placche stagne **Isoset** (IP40/IP55/IP66). Prezzi stima.
+- **Varianti colore generate automaticamente** (stesso prezzo del bianco, codice
+  colorato): **Plana → Silver** (comandi `+.SL`, placche `.01→.11`); **Arké/Eikon →
+  Antracite** (codice base togliendo la `B`, es. `19000.B→19000`, `19642.B01→19642.01`).
+  Solo i pezzi a vista (descr con "Bianco"); supporti/telai e meccanismi "senza tasto"
+  restano unici. Generate con `scratchpad/gen_vimar.py` (NON versionato).
+- Molti Plana erano già a listino → i doppioni vengono saltati (INSERT su marca+codice).
+- Migrazione `049_listino_hager_commutatori.sql` (marca **Hager**): commutatori 1-0-2
+  serie SFT (25A/40A, 1-4P) + commutatori di potenza 63A serie SF (SF263/SF463).
 
 ## 🏷 Schneider (v1.32.2)
 Nuova marca **Schneider** (sigla `SNR` in `azienda.ts`), migrazione `047`: tubo
