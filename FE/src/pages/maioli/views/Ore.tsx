@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import { getOreGiorno, getOreMese, saveOreOperaio, fotoSrc } from '../store';
 import type { Operaio, OreGiornoResp, OreMeseResp, OreRigaDb } from '../store';
 import { n2, roundOre } from '../model';
@@ -47,6 +48,13 @@ export default function Ore() {
 
   useEffect(() => { if (mode === 'giorno') loadGiorno(); }, [mode, loadGiorno]);
   useEffect(() => { if (mode === 'mese') loadMese(); }, [mode, loadMese]);
+  // blocca lo scroll di sfondo mentre l'editor è aperto
+  useEffect(() => {
+    if (editing === null) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = prev; };
+  }, [editing]);
 
   const righeOf = useCallback((opId: number): OreRigaDb[] => (giorno?.righe ?? []).filter(r => r.operaio_id === opId), [giorno]);
   const totOf = (opId: number) => righeOf(opId).reduce((s, r) => s + n2(r.ore), 0);
@@ -172,7 +180,7 @@ export default function Ore() {
       )}
 
       {/* ── Editor ore di un dipendente (overlay) ── */}
-      {editing !== null && editingOperaio && (
+      {editing !== null && editingOperaio && createPortal((
         <div className="ore-ov" onClick={closeEditor}>
           <div className="ore-ov-box" onClick={e => e.stopPropagation()}>
             <div className="ore-ov-head">
@@ -229,7 +237,7 @@ export default function Ore() {
             </div>
           </div>
         </div>
-      )}
+      ), document.body)}
     </div>
   );
 }
