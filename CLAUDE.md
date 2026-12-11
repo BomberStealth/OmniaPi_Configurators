@@ -1,5 +1,10 @@
 # OmniaPi Configuratori — note per Claude
 
+## ⚠️ PROMEMORIA DA DIRE A EDOARDO A INIZIO PROSSIMA SESSIONE
+- **"Attesa / reload / ricerca aggiornamenti"**: Edoardo (2026-12-11) ha chiesto di
+  riparlarne la prossima volta — tema lasciato in sospeso, da affrontare a inizio
+  sessione. RICORDARGLIELO appena si ricomincia, poi togliere questa nota.
+
 ## DEPLOY: AUTOMATICO (FE + BE)
 A ogni push su `main` il webhook server sul Pi (pm2 `omniapi-deploy`,
 `/home/omniapi/omniapi/BE/deploy/webhook-server.js`) lancia
