@@ -106,9 +106,30 @@ foglio + ricerca). **Firma in finestra** grande (no segni per sbaglio). Bolla
 ## Versione Maioli
 Ad OGNI modifica Maioli che verrà deployata, incrementare `MAIOLI_VERSION` in
 `FE/src/pages/maioli/version.ts` (chip in alto nell'header). Patch per
-correzioni/piccole aggiunte, minor per funzioni nuove. Attuale: **v1.33.0**.
+correzioni/piccole aggiunte, minor per funzioni nuove. Attuale: **v1.34.0**.
 Quando una modifica FE richiede nuove funzioni BE, alzare anche `BE_VERSION`
-(BE) e `REQUIRED_BE_VERSION` (FE) allo stesso numero. Attuale BE: **40**.
+(BE) e `REQUIRED_BE_VERSION` (FE) allo stesso numero. Attuale BE: **41**.
+
+## ⏱ Rapportino ore (v1.34.0 — visibile a TUTTI)
+Tab **⏱ Ore** (TABS senza `cap`, come Segnalazioni). Per i cantieri grossi dove a
+fine serata si segnano solo le ore (niente bolla) e a fine mese si fa il conteggio.
+- **DB**: tabella `maioli_ore` (migrazione 050: operaio_id, data, cliente_id,
+  cliente_nome snapshot, ore DECIMAL). Righe per (operaio, giorno, cliente).
+- **BE** (`service.ts`): `listOreGiorno(data)`, `saveOreOperaio(opId,data,righe)`
+  (full-replace atomico; i nomi cliente scritti a mano che non esistono vengono
+  **creati col solo nome** via `resolveClienteTx` — cerca per nome esatto UPPER, se
+  non c'è lo crea), `oreMese(mese)` (SUM per operaio+cliente). Controller
+  `oreGiorno`/`oreMese`/`oreSave`; rotte `GET /ore?data=`, `GET /ore/mese?mese=`,
+  `PUT /ore/:operaioId?data=` (solo `requireAuth` globale: lo usano tutti). Audit
+  `modifica/ore`. BE_VERSION 41.
+- **FE** (`views/Ore.tsx`): modalità **Giorno**/**Mese**. Giorno: navigatore data
+  (◀ oggi ▶), griglia di tessere dipendenti (foto/iniziali + totale ore del giorno);
+  tap → **overlay editor** grande con righe [ClientePicker | ore con −/+ a step 0,5].
+  Riga vuota in fondo sempre presente (aggiunta automatica). Pulsante **📋 Copia da
+  un collega** = elenca gli operai dello **stesso settore** con ore quel giorno e ne
+  copia le righe. Salva = full-replace. Mese: totale per dipendente, espandibile per
+  cliente (gli straordinari si fanno a mano). Store: `getOreGiorno`/`getOreMese`/
+  `saveOreOperaio`. Riusa `ClientePicker` (autocomplete + nome libero = nuovo cliente).
 
 ## 🏷 Vimar Plana/Arké/Eikon + varianti colore + Hager commutatori (v1.33.0)
 - Migrazione `048_listino_vimar_plana_arke_eikon.sql` (163 INSERT, marca **Vimar**):

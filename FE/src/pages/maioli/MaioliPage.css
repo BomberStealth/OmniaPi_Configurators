@@ -626,3 +626,74 @@
   .maioli-mat-row .prezzo { grid-area: prezzo; }
   .mf-l { display: block; font-size: 9.5px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.03em; padding-left: 2px; }
 }
+
+/* ═══════════ Rapportino ore (pagina Ore) ═══════════ */
+.ore-modeswitch { display: inline-flex; gap: 0; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; }
+.ore-modeswitch button { border: none; background: transparent; padding: 7px 14px; font-size: 13px; font-weight: 700; color: var(--text-muted); cursor: pointer; }
+.ore-modeswitch button.on { background: var(--accent); color: #fff; }
+
+.ore-nav { display: flex; align-items: center; gap: 10px; margin: 6px 0 10px; }
+.ore-nav-btn { flex: none; width: 48px; height: 48px; border-radius: 14px; border: 1px solid var(--border); background: var(--glass); color: var(--accent); font-size: 20px; font-weight: 800; cursor: pointer; }
+.ore-nav-btn:active { background: var(--glass-hover); }
+.ore-nav-center { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.ore-nav-day { font-size: 15px; font-weight: 800; color: var(--text); text-transform: capitalize; }
+.ore-nav-date { border: 1px solid var(--border); border-radius: 10px; padding: 7px 10px; font-size: 15px; background: #fff; color: var(--text); text-align: center; }
+.ore-oggi { border: none; background: transparent; color: var(--accent); font-weight: 700; font-size: 12px; cursor: pointer; text-decoration: underline; }
+.ore-hint { font-size: 12.5px; color: var(--text-muted); line-height: 1.5; margin-bottom: 12px; }
+
+.ore-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.ore-tile { display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 16px 10px; border: 2px solid var(--border); border-radius: 16px; background: var(--card-gradient); cursor: pointer; text-align: center; transition: transform .08s, border-color .15s; }
+.ore-tile:active { transform: scale(0.97); }
+.ore-tile.has { border-color: var(--opc, var(--accent)); box-shadow: inset 0 0 0 1px var(--opc, var(--accent)); }
+.ore-tile-av { width: 60px; height: 60px; border-radius: 50%; overflow: hidden; display: flex; align-items: center; justify-content: center; background: var(--opc, var(--accent)); color: #fff; font-weight: 800; font-size: 22px; flex: none; }
+.ore-tile-av img { width: 100%; height: 100%; object-fit: cover; }
+.ore-tile-av.sm { width: 46px; height: 46px; font-size: 17px; }
+.ore-tile-name { font-size: 14px; font-weight: 800; color: var(--text); line-height: 1.2; }
+.ore-tile-sett { font-size: 12px; }
+.ore-tile-tot { font-size: 12px; color: var(--text-muted); }
+.ore-tile.has .ore-tile-tot { color: var(--opc, var(--accent)); font-weight: 600; }
+.ore-tile-tot b { font-size: 16px; }
+
+/* overlay editor */
+.ore-ov { position: fixed; inset: 0; z-index: 1200; background: rgba(0,0,0,0.5); display: flex; align-items: flex-end; justify-content: center; padding: 0; }
+.ore-ov-box { width: 100%; max-width: 620px; max-height: 94vh; overflow-y: auto; background: var(--surface, #fff); border-radius: 20px 20px 0 0; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+@media (min-width: 640px) { .ore-ov { align-items: center; padding: 20px; } .ore-ov-box { border-radius: 20px; } }
+.ore-ov-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.ore-ov-who { display: flex; align-items: center; gap: 11px; }
+.ore-ov-name { font-size: 17px; font-weight: 800; color: var(--text); }
+.ore-ov-date { font-size: 13px; color: var(--text-muted); text-transform: capitalize; }
+.ore-ov-x { flex: none; width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--border); background: var(--glass); font-size: 17px; color: var(--text-muted); cursor: pointer; }
+
+.ore-copia { position: relative; }
+.ore-copia-btn { width: 100%; padding: 12px; border: 1.5px dashed var(--accent); border-radius: 12px; background: rgba(37,99,235,0.06); color: var(--accent); font-weight: 800; font-size: 14px; cursor: pointer; }
+.ore-copia-list { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+.ore-copia-opt { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px; background: #fff; font-size: 14px; font-weight: 700; color: var(--text); cursor: pointer; }
+.ore-copia-opt:active { background: var(--glass-hover); }
+.ore-copia-tot { color: var(--text-muted); font-weight: 600; }
+
+.ore-rows { display: flex; flex-direction: column; gap: 10px; }
+.ore-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ore-row-cli { flex: 1 1 200px; min-width: 150px; }
+.ore-row-ore { display: flex; align-items: center; gap: 6px; flex: none; }
+.ore-step { width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--border); background: var(--glass); color: var(--accent); font-size: 24px; font-weight: 800; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.ore-step:active { background: var(--glass-hover); }
+.ore-row-ore input { width: 64px; height: 44px; text-align: center; font-size: 18px; font-weight: 800; border: 1px solid var(--border); border-radius: 12px; background: #fff; color: var(--text); }
+.ore-step-lbl { font-size: 13px; color: var(--text-muted); font-weight: 700; }
+.ore-del { width: 40px; height: 44px; border: none; background: transparent; font-size: 17px; cursor: pointer; opacity: 0.7; }
+.ore-row-empty .ore-row-ore input { opacity: 0.6; }
+
+.ore-ov-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; position: sticky; bottom: 0; background: var(--surface, #fff); padding-top: 10px; border-top: 1px solid var(--border); }
+.ore-ov-tot { font-size: 14px; color: var(--text); }
+.ore-ov-tot b { font-size: 18px; }
+.ore-save { font-size: 16px; font-weight: 800; padding: 14px 26px; border-radius: 14px; }
+
+/* vista mese */
+.ore-mese-list { display: flex; flex-direction: column; gap: 8px; }
+.ore-mese-row { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+.ore-mese-row.has { border-color: var(--accent); }
+.ore-mese-head { display: flex; align-items: center; gap: 10px; width: 100%; padding: 14px 14px; background: var(--card-gradient); border: none; cursor: pointer; }
+.ore-mese-chev { color: var(--accent); font-size: 12px; width: 12px; }
+.ore-mese-name { flex: 1; text-align: left; font-size: 15px; font-weight: 800; color: var(--text); }
+.ore-mese-tot { font-size: 16px; font-weight: 800; color: var(--accent); }
+.ore-mese-det { padding: 4px 14px 12px; display: flex; flex-direction: column; gap: 4px; }
+.ore-mese-det-row { display: flex; justify-content: space-between; font-size: 13px; color: var(--text); padding: 4px 0; border-top: 1px dashed var(--border); }

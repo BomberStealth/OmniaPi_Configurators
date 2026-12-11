@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import NuovaBolla from './views/NuovaBolla';
 import BolleFatte from './views/BolleFatte';
 import Segnalazioni from './views/Segnalazioni';
+import Ore from './views/Ore';
 import Clienti from './views/Clienti';
 import Listino from './views/Listino';
 import Account from './views/Account';
@@ -17,12 +18,13 @@ import { initStore, storeMode, resetStore, getBolla, beVersionStatus, lockBolla,
 import { ConfirmProvider, useConfirm } from './components/ConfirmDialog';
 import './MaioliPage.css';
 
-type Tab = 'nuova' | 'archivio' | 'segnalazioni' | 'clienti' | 'listino' | 'articoli' | 'account' | 'impostazioni' | 'audit';
+type Tab = 'nuova' | 'archivio' | 'segnalazioni' | 'ore' | 'clienti' | 'listino' | 'articoli' | 'account' | 'impostazioni' | 'audit';
 
 const TABS: { id: Tab; label: string; icon: string; cap?: string; adminOnly?: boolean }[] = [
   { id: 'nuova', label: 'Nuova Bolla', icon: '📝', cap: 'nuova' },
   { id: 'archivio', label: 'Storico bolle', icon: '🗂', cap: 'storico' },
   { id: 'segnalazioni', label: 'Segnalazioni', icon: '🚩' },
+  { id: 'ore', label: 'Ore', icon: '⏱' },
   { id: 'clienti', label: 'Clienti', icon: '👥', cap: 'clienti' },
   { id: 'listino', label: 'Listino prezzi', icon: '🏷', cap: 'listino' },
   { id: 'articoli', label: 'Articoli', icon: '🧰', adminOnly: true },
@@ -253,6 +255,7 @@ function MaioliInner() {
             {tab === 'segnalazioni' && (
               <Segnalazioni onOpen={openBolla} reloadKey={reloadKey} />
             )}
+            {tab === 'ore' && <Ore />}
             {tab === 'clienti' && can('clienti') && <Clienti />}
             {tab === 'listino' && can('listino') && <Listino />}
             {tab === 'articoli' && isAdmin() && <GestioneArticoli />}

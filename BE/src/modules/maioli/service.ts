@@ -1038,3 +1038,66 @@ export async function importListino(marca: string, items: Partial<ListinoItem>[]
     conn.release();
   }
 }
+
+// ─────────────────────── Rapportino ore ───────────────────────
+export interface OreRigaIn { cliente_id?: number | null; cliente_nome?: string; ore?: number | string; }
+export interface OreRigaOut { id: number; operaio_id: number; cliente_id: number | null; cliente_nome: string; ore: number; }
+
+// Tutte le righe ore di un giorno (tutti gli operai). La FE le raggruppa per operaio.
+export async function listOreGiorno(data: string): Promise<OreRigaOut[]> {
+  const [rows] = (await pool.execute(
+    `SELECT id, operaio_id, cliente_id, cliente_nome, ore
+     FROM maioli_ore WHERE data = ? ORDER BY operaio_id ASC, id ASC`,
+    [data],
+  )) as [OreRigaOut[], unknown];
+  return rows;
+}
+
+// Risolve il cliente da una riga: usa cliente_id se c'è, altrimenti cerca per nome
+// (esatto, case-insensitive) e se non esiste lo crea col solo nome. Ritorna {id,nome}.
+async function resolveClienteTx(conn: PoolConnection, r: OreRigaIn): Promise<{ id: number | null; nome: string }> {
+  const nome = String(r.cliente_nome ?? '').trim().toUpperCase();
+  if (r.cliente_id) {
+    const [rows] = (await conn.execute('SELECT id, nome FROM maioli_clienti WHERE id=? LIMIT 1', [r.cliente_id])) as [{ id: number; nome: string }[], unknown];
+    if (rows[0]) return { id: rows[0].id, nome: rows[0].nome };
+  }
+  if (!nome) return { id: null, nome: '' };
+  const [found] = (await conn.execute('SELECT id, nome FROM maioli_clienti WHERE nome=? LIMIT 1', [nome])) as [{ id: number; nome: string }[], unknown];
+  if (found[0]) return { id: found[0].id, nome: found[0].nome };
+  const [ins] = (await conn.execute('INSERT INTO maioli_clienti (nome) VALUES (?)', [nome])) as [{ insertId: number }, unknown];
+  return { id: ins.insertId, nome };
+}
+
+// Salva TUTTE le righe ore di un operaio per un giorno (full-replace, atomico).
+// I nomi cliente scritti a mano che non esistono vengono creati (solo nome).
+export async function saveOreOperaio(operaioId: number, data: string, righe: OreRigaIn[]): Promise<{ saved: number }> {
+  const conn = await pool.getConnection();
+  try {
+    await conn.beginTransaction();
+    await conn.execute('DELETE FROM maioli_ore WHERE operaio_id=? AND data=?', [operaioId, data]);
+    let saved = 0;
+    for (const r of righe) {
+      const ore = Math.max(0, Number(String(r.ore ?? 0).replace(',', '.')) || 0);
+      const cli = await resolveClienteTx(conn, r);
+      if (!cli.nome && ore <= 0) continue; // riga vuota: salta
+      await conn.execute(
+        'INSERT INTO maioli_ore (operaio_id, data, cliente_id, cliente_nome, ore) VALUES (?, ?, ?, ?, ?)',
+        [operaioId, data, cli.id, cli.nome, ore],
+      );
+      saved++;
+    }
+    await conn.commit();
+    return { saved };
+  } catch (e) { await conn.rollback(); throw e; } finally { conn.release(); }
+}
+
+// Riepilogo mensile: ore per operaio e per cliente nel mese 'YYYY-MM'.
+export async function oreMese(mese: string): Promise<{ operaio_id: number; cliente_nome: string; ore: number }[]> {
+  const [rows] = (await pool.execute(
+    `SELECT operaio_id, cliente_nome, SUM(ore) AS ore
+     FROM maioli_ore WHERE DATE_FORMAT(data, '%Y-%m') = ?
+     GROUP BY operaio_id, cliente_nome ORDER BY operaio_id ASC, cliente_nome ASC`,
+    [mese],
+  )) as [{ operaio_id: number; cliente_nome: string; ore: number }[], unknown];
+  return rows.map(r => ({ ...r, ore: Number(r.ore) }));
+}

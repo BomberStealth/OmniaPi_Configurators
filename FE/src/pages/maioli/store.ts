@@ -510,3 +510,22 @@ export async function removeOperaio(id: number): Promise<void> {
   await requireApi();
   await jfetch(`${API}/operai/${id}`, { method: 'DELETE' });
 }
+
+// ── Rapportino ore ──
+export interface OreRigaDb { id: number; operaio_id: number; cliente_id: number | null; cliente_nome: string; ore: number; }
+export interface OreGiornoResp { data: string; operai: Operaio[]; righe: OreRigaDb[]; }
+export interface OreMeseResp { mese: string; operai: Operaio[]; righe: { operaio_id: number; cliente_nome: string; ore: number }[]; }
+export interface OreRigaSave { cliente_id: number | null; cliente_nome: string; ore: number | string; }
+
+export async function getOreGiorno(data: string): Promise<OreGiornoResp> {
+  await requireApi();
+  return jfetch(`${API}/ore?data=${encodeURIComponent(data)}`);
+}
+export async function getOreMese(mese: string): Promise<OreMeseResp> {
+  await requireApi();
+  return jfetch(`${API}/ore/mese?mese=${encodeURIComponent(mese)}`);
+}
+export async function saveOreOperaio(operaioId: number, data: string, righe: OreRigaSave[]): Promise<void> {
+  await requireApi();
+  await jfetch(`${API}/ore/${operaioId}?data=${encodeURIComponent(data)}`, { method: 'PUT', body: JSON.stringify({ righe }) });
+}

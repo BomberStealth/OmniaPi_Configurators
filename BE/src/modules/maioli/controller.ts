@@ -276,6 +276,32 @@ export async function operaiDelete(req: Request, res: Response): Promise<void> {
   const id = parseId(req.params.id); if (id === null) { res.status(400).json({ message: 'ID non valido' }); return; }
   try { await s.deleteOperaio(id); await s.logAudit(who(req), 'elimina', 'operaio', id); res.status(204).end(); } catch { err(res); }
 }
+
+// ── Rapportino ore (visibile a tutti gli account) ──
+const todayStr = (): string => new Date().toISOString().slice(0, 10);
+const validData = (v: unknown): string | null => (/^\d{4}-\d{2}-\d{2}$/.test(String(v ?? '')) ? String(v) : null);
+
+export async function oreGiorno(req: Request, res: Response): Promise<void> {
+  const data = validData(req.query.data) ?? todayStr();
+  try {
+    const [operai, righe] = await Promise.all([s.listOperai(undefined, true), s.listOreGiorno(data)]);
+    res.json({ data, operai, righe });
+  } catch { err(res); }
+}
+export async function oreMese(req: Request, res: Response): Promise<void> {
+  const mese = /^\d{4}-\d{2}$/.test(String(req.query.mese ?? '')) ? String(req.query.mese) : todayStr().slice(0, 7);
+  try {
+    const [operai, righe] = await Promise.all([s.listOperai(undefined, true), s.oreMese(mese)]);
+    res.json({ mese, operai, righe });
+  } catch { err(res); }
+}
+export async function oreSave(req: Request, res: Response): Promise<void> {
+  const operaioId = parseId(req.params.operaioId);
+  const data = validData(req.query.data ?? req.body?.data);
+  if (operaioId === null || !data) { res.status(400).json({ message: 'Operaio e data obbligatori' }); return; }
+  const righe = Array.isArray(req.body?.righe) ? req.body.righe : [];
+  try { const r = await s.saveOreOperaio(operaioId, data, righe); await s.logAudit(who(req), 'modifica', 'ore', operaioId, data); res.json({ ok: true, ...r }); } catch { err(res); }
+}
 export async function accountsList(_req: Request, res: Response): Promise<void> {
   try { res.json(await s.listAccounts()); } catch { err(res); }
 }

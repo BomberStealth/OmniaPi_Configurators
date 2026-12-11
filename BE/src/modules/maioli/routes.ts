@@ -66,6 +66,11 @@ router.post('/operai', requireAdminRole, c.operaiCreate as never);
 router.put('/operai/:id', requireAdminRole, c.operaiUpdate as never);
 router.delete('/operai/:id', requireAdminRole, c.operaiDelete as never);
 
+// Rapportino ore — visibile/usabile da TUTTI gli account (solo requireAuth globale).
+router.get('/ore/mese', c.oreMese as never);
+router.get('/ore', c.oreGiorno as never);
+router.put('/ore/:operaioId', c.oreSave as never);
+
 // Impostazioni globali bolle: lettura a qualsiasi account attivo (servono per
 // compilare le bolle); modifica SOLO admin.
 router.get('/impostazioni', c.impostazioniGet as never);
