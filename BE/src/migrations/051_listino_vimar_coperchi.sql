@@ -1,0 +1,4 @@
+-- Vimar — coperchi rotondi per scatole. Prezzo AL PEZZO (confezioni da 100 pz).
+-- IVA esclusa, settore elettrico. Idempotente su marca+codice.
+INSERT INTO maioli_listino (marca,codice,descrizione,um,prezzo,ricarico,categoria,moduli,attivo,settore) SELECT 'Vimar','02645','Coperchio rotondo D.76 con griffe per scatole D.55-70, urea, Bianco','pz',1.88,0,'Coperchi scatole',0,1,'elettrico' FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM maioli_listino WHERE marca='Vimar' AND codice='02645');
+INSERT INTO maioli_listino (marca,codice,descrizione,um,prezzo,ricarico,categoria,moduli,attivo,settore) SELECT 'Vimar','02646','Coperchio rotondo D.94 con griffe per scatole D.75-85, urea, Bianco','pz',2.44,0,'Coperchi scatole',0,1,'elettrico' FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM maioli_listino WHERE marca='Vimar' AND codice='02646');
