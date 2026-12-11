@@ -1,0 +1,2 @@
+-- HAGER — magnetotermico differenziale ADP482H. IVA esclusa, settore elettrico.
+INSERT INTO maioli_listino (marca,codice,descrizione,um,prezzo,ricarico,categoria,moduli,attivo,settore) SELECT 'Hager','ADP482H','Magnetotermico differenziale 4P 32A curva C 6kA tipo AC 30mA 4M','',251.28,0,'Magnetotermici differenziali',4,1,'elettrico' FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM maioli_listino WHERE marca='Hager' AND codice='ADP482H');
