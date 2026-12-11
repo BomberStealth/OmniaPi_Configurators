@@ -1,0 +1,4 @@
+-- Vimar — supporti portafrutto Eikon/Arke/Plana per guida DIN.
+-- IVA esclusa, settore elettrico. Idempotente su marca+codice.
+INSERT INTO maioli_listino (marca,codice,descrizione,um,prezzo,ricarico,categoria,moduli,attivo,settore) SELECT 'Vimar','V51921','Supporto portafrutto 1M Eikon/Arke/Plana per guida DIN (1,5 moduli DIN)','',4.79,0,'Supporti portafrutto guida DIN',1,1,'elettrico' FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM maioli_listino WHERE marca='Vimar' AND codice='V51921');
+INSERT INTO maioli_listino (marca,codice,descrizione,um,prezzo,ricarico,categoria,moduli,attivo,settore) SELECT 'Vimar','V51922','Supporto portafrutto 2M Eikon/Arke/Plana per guida DIN (3 moduli DIN, ideale presa Schuko)','',9.10,0,'Supporti portafrutto guida DIN',2,1,'elettrico' FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM maioli_listino WHERE marca='Vimar' AND codice='V51922');
