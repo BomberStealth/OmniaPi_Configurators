@@ -1,5 +1,5 @@
 // Versione della sezione Maioli. INCREMENTARE ad ogni modifica + deploy.
-export const MAIOLI_VERSION = 'v1.34.5';
+export const MAIOLI_VERSION = 'v1.34.6';
 
 // Versione minima del backend richiesta da questa FE. Se il BE deployato
 // riporta un numero più basso (health → beVersion), la pagina mostra un
