@@ -111,9 +111,23 @@ foglio + ricerca). **Firma in finestra** grande (no segni per sbaglio). Bolla
 ## Versione Maioli
 Ad OGNI modifica Maioli che verrà deployata, incrementare `MAIOLI_VERSION` in
 `FE/src/pages/maioli/version.ts` (chip in alto nell'header). Patch per
-correzioni/piccole aggiunte, minor per funzioni nuove. Attuale: **v1.34.0**.
+correzioni/piccole aggiunte, minor per funzioni nuove. Attuale: **v1.34.9**.
 Quando una modifica FE richiede nuove funzioni BE, alzare anche `BE_VERSION`
 (BE) e `REQUIRED_BE_VERSION` (FE) allo stesso numero. Attuale BE: **41**.
+
+## 🖨️ Stampa foglio in iframe isolato (v1.34.9 — fix definitivo)
+Prima la stampa usava `window.print()` + regole `@media print` (foglio.css) che
+nascondevano la pagina viva elencando classi: FRAGILE — aprendo una bolla in overlay
+e modificandola, qualcosa sfuggiva e si stampava la pagina web invece del foglio.
+Ora: `FE/src/pages/maioli/printFoglio.ts` → `printFoglio(nodeFoglio, titolo)` clona
+SOLO il nodo `.foglio-root` dentro un **iframe isolato** (con dentro gli stili
+dell'app: cssRules inline same-origin + `<link>` per i cross-origin, `<base>` per gli
+URL relativi, + stile stampa A4 un foglio/pagina) e stampa QUELLO. La pagina viva non
+entra mai in stampa → impossibile stampare la pagina web, in qualunque stato. Il nome
+PDF è il `<title>` dell'iframe (`nomeFileStampa` = "cliente - gg-mm-aaaa"). In
+`NuovaBolla.tsx` l'effetto `pendingPrint` chiama `printFoglio(innerRef→.foglio-root)`
+(fallback a `window.print()` se il foglio non è nel DOM). Le vecchie regole `@media
+print` restano come fallback per un Ctrl+P manuale.
 
 ## ⏱ Rapportino ore (v1.34.0 — visibile a TUTTI)
 Tab **⏱ Ore** (TABS senza `cap`, come Segnalazioni). Per i cantieri grossi dove a

@@ -12,6 +12,7 @@ import { datiVuoti, rigaVuota, calcola, eur, dt, oggiISO } from '../model';
 import type { RapportoData } from '../model';
 import { saveBolla, clienteToData } from '../store';
 import type { Cliente } from '../store';
+import { printFoglio } from '../printFoglio';
 
 const SHEET_W_PX = (210 * 96) / 25.4;
 
@@ -83,10 +84,18 @@ export default function NuovaBolla({ data, setData, onSaved, onReset, readOnly, 
   // stampa dopo che il numero salvato è nello stato (il render con il numero è già avvenuto)
   useEffect(() => {
     if (!pendingPrint) return;
-    const prevTitle = document.title;
-    document.title = nomeFileStampa(data); // usato dal browser come nome del PDF
-    window.print();
-    setTimeout(() => { document.title = prevTitle; }, 300);
+    // stampa SOLO il foglio, in un iframe isolato: così non può mai uscire la
+    // pagina web, nemmeno quando la bolla è aperta in overlay o in modifica.
+    const foglio = innerRef.current?.querySelector('.foglio-root') as HTMLElement | null;
+    if (foglio) {
+      printFoglio(foglio, nomeFileStampa(data));
+    } else {
+      // fallback di sicurezza se il foglio non è nel DOM
+      const prevTitle = document.title;
+      document.title = nomeFileStampa(data);
+      window.print();
+      setTimeout(() => { document.title = prevTitle; }, 300);
+    }
     setPendingPrint(false);
   }, [pendingPrint, data]);
 
